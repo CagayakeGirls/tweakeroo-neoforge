@@ -81,11 +81,19 @@ public abstract class MixinLivingEntity extends Entity
         }
     }
 
-	// Save and restore the Gamma Override while Night Vision is activated.
+	@Unique
+	private boolean tweakeroo$isLocalPlayer()
+	{
+		MinecraftClient mc = MinecraftClient.getInstance();
+		return mc != null && ((Entity) this) == mc.player;
+	}
+
+	// Only the local player's Night Vision should affect Gamma Override.
 	@Inject(method = "onStatusEffectApplied", at = @At("HEAD"))
 	private void tweakeroo$onStatusEffectApplied(StatusEffectInstance effect, Entity source, CallbackInfo ci)
 	{
-		if (FeatureToggle.TWEAK_GAMMA_OVERRIDE.getBooleanValue() &&
+		if (this.tweakeroo$isLocalPlayer() &&
+			FeatureToggle.TWEAK_GAMMA_OVERRIDE.getBooleanValue() &&
 			effect.getEffectType() == StatusEffects.NIGHT_VISION)
 		{
 			MiscUtils.toggleGammaOverrideWithMessage();
@@ -96,7 +104,8 @@ public abstract class MixinLivingEntity extends Entity
 	@Inject(method = "onStatusEffectUpgraded", at = @At("HEAD"))
 	private void tweakeroo$onStatusEffectUpgraded(StatusEffectInstance effect, boolean reapplyEffect, Entity source, CallbackInfo ci)
 	{
-		if (FeatureToggle.TWEAK_GAMMA_OVERRIDE.getBooleanValue() &&
+		if (this.tweakeroo$isLocalPlayer() &&
+			FeatureToggle.TWEAK_GAMMA_OVERRIDE.getBooleanValue() &&
 			effect.getEffectType() == StatusEffects.NIGHT_VISION)
 		{
 			MiscUtils.toggleGammaOverrideWithMessage();
@@ -107,7 +116,7 @@ public abstract class MixinLivingEntity extends Entity
 	@Inject(method = "onStatusEffectRemoved", at = @At("HEAD"))
 	private void tweakeroo$onStatusEffectRemoved(StatusEffectInstance effect, CallbackInfo ci)
 	{
-		if (this.wasGammaOverriden)
+		if (this.tweakeroo$isLocalPlayer() && this.wasGammaOverriden)
 		{
 			if (effect.getEffectType() == StatusEffects.NIGHT_VISION)
 			{
